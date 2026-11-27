@@ -55,4 +55,23 @@ describe('lead-client', () => {
       expect(result.error).toContain('Verbindungsfehler');
     }
   });
+
+  it('passes a timeout signal and fails closed when the request hangs', async () => {
+    global.fetch = vi.fn().mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+        }),
+    );
+    vi.useFakeTimers();
+
+    const pending = submitLead({ name: 'Max Mustermann', phone: '01711234567' });
+    await vi.advanceTimersByTimeAsync(15_000);
+    const result = await pending;
+    vi.useRealTimers();
+
+    expect(vi.mocked(global.fetch).mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
+    expect(result.success).toBe(false);
+    expect(result.error).toContain('Verbindungsfehler');
+  });
 });

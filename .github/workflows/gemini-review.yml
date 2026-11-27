@@ -3,17 +3,15 @@ name: Gemini AI Code Review
 on:
   pull_request:
     branches: [main]
-  issues:
-    types: [opened, edited]
 
 jobs:
   review:
     name: Gemini Review
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: write
-      issues: write
 
     steps:
       - name: Checkout
