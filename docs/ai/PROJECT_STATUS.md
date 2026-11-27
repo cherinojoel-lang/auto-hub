@@ -1,8 +1,17 @@
 # Project Status: Automobile Quick / AutoHub
 
-Last verified: 2026-09-15
+Zuletzt geprüft am 27. November 2026.
 
-## Current State
+## Öffentlicher und technischer Stand am 27. November 2026
+
+- Auf `www.automobile-quick.de` und dem Cloudflare Worker antworteten Startseite, Bestand, ein Fahrzeugdetail und Kontakt mit HTTP 200. Der Bestand verlinkte 31 Fahrzeugdetails. Die vier geprüften www-Seiten erlaubten die Indexierung. Der Worker setzte `noindex,nofollow`.
+- Auf der Kontaktseite war das Formular sichtbar. Die Zustellung einer Anfrage wurde nicht getestet.
+- Der lokale Stand `236d1be` und GitHub `main` bei `26c8c7b` hatten vor der Hook-Reparatur denselben versionierten Dateibaum (`e8f9c4d`).
+- Der isolierte Projektcheck meldete 0 Fehler, 0 Warnungen und 11 Hinweise. Alle 181 Tests in 38 Dateien bestanden. Der Cloudflare-Build war erfolgreich.
+- Das npm-Audit meldete 21 Befunde (9 hoch, 11 mittel, 1 niedrig). Auf GitHub scheiterte der OSSAR-Scan für `26c8c7b` mit Git-Exit 128.
+- Die Startseite zeigte 205 Bewertungen mit 4,98/5. Ein aktueller Abgleich mit den Bewertungsportalen steht aus.
+
+## Historischer Stand vom 15. September 2026
 - Local canonical path: `/Users/joelcherinodiaz/KI-System/02_Projects/active/auto-hub`
 - Git branch: `main` (Synchronisiert mit `origin/main`)
 - PR Status: PR #659 & PR #662 gemerged

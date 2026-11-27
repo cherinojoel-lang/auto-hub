@@ -1,6 +1,14 @@
 # Current Handoff: Automobile Quick / AutoHub
 
-## Start Here
+## Übergabe vom 27. November 2026
+
+Die öffentliche Website ist unter `https://www.automobile-quick.de/` erreichbar. Die Ergebnisse zu Bestand, Tests, Build und offenen Befunden stehen in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
+Der projektspezifische Test-Hook verarbeitet jetzt die Dateipfade von Claude-Änderungen und Codex-Patches. Der alte Codex-Hook übersah eine absichtlich fehlschlagende Assertion. Im direkten Test meldeten die reparierten Befehle den Testfehler mit Exit 2. Alle 18 Prüffälle bestanden. Codex erkennt die Registrierung für `apply_patch`. Für automatische Projekttests benötigt der Hook die Bestätigung in `/hooks`.
+
+Im lokalen Codex-Nutzerprofil sind die PostToolUse-Hooks von `remember` und `vercel` deaktiviert. Der Codex-App-Server bestätigte für beide `enabled=false`. Nach dem Neuladen um 20:08 Uhr zeigten die ersten elf Werkzeugereignisse des Orca-Chats keinen weiteren PostToolUse-Fehler. Beim Laden erschienen vier separate SessionStart-Meldungen zu geänderten Plugins.
+
+## Historische Übergabe
 - **Basis-Repo:** `/Users/joelcherinodiaz/KI-System/02_Projects/active/auto-hub`
 - **Branch:** `main` (Synchronisiert mit `origin/main`)
 - **Live Edge Deployment:** `https://automobile-quick.cherinojoel.workers.dev` (Aktiv, HTTP/2 200 OK)
