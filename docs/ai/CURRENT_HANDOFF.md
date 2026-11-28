@@ -1,5 +1,19 @@
 # Current Handoff: Automobile Quick / AutoHub
 
+## Übernahme am 28. November 2026
+
+- Zed wurde nicht weiter eingerichtet. Offizielle und deutsche Zed-App sowie
+  Zed-Konfigurationen wurden entfernt oder in `~/.Trash/` verschoben; Standard-Editor
+  für Orcas „Öffnen in“ ist nun VS Code (Deutsch, Telemetrie aus, `.env`-Schutz).
+- Die Zed-CLI-Symlinks wurden entfernt.
+- AGY: `useAiCredits` steht auf `false`; die CLI verwendet
+  `aiCreditOverage: "never"`.
+- Devin: Globale Anmeldung steht in
+  `~/.local/share/devin/credentials.toml`; `devin auth status` meldet
+  „Logged in“.
+- Lokaler `main` (inkl. übernommener Codex-/Claude-Arbeit) wurde nach
+  Mandantenprüfung (`cherinojoel-lang`) auf `origin/main` gepusht.
+
 ## Übernahme von Codex am 27. November 2026, 20:40 Uhr (Claude Code)
 
 Codex brach um 20:24 Uhr mit „Your workspace is out of credits“ ab. Den letzten Auftrag (projektbasierte Agent-Dateien, Learnings aus dem archivierten Energievergleich NRW) hatte Codex nicht mehr begonnen. Claude Code hat ihn übernommen:
