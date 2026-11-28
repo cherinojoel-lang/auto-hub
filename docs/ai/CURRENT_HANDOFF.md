@@ -1,6 +1,41 @@
 # Current Handoff: Automobile Quick / AutoHub
 
-## Start Here
+## Übernahme am 28. November 2026
+
+- Zed wurde nicht weiter eingerichtet. Offizielle und deutsche Zed-App sowie
+  Zed-Konfigurationen wurden entfernt oder in `~/.Trash/` verschoben; Standard-Editor
+  für Orcas „Öffnen in“ ist nun VS Code (Deutsch, Telemetrie aus, `.env`-Schutz).
+- Die Zed-CLI-Symlinks wurden entfernt.
+- AGY: `useAiCredits` steht auf `false`; die CLI verwendet
+  `aiCreditOverage: "never"`.
+- Devin: Globale Anmeldung steht in
+  `~/.local/share/devin/credentials.toml`; `devin auth status` meldet
+  „Logged in“.
+- Lokaler `main` (inkl. übernommener Codex-/Claude-Arbeit) wurde nach
+  Mandantenprüfung (`cherinojoel-lang`) auf `origin/main` gepusht.
+
+## Übernahme von Codex am 27. November 2026, 20:40 Uhr (Claude Code)
+
+Codex brach um 20:24 Uhr mit „Your workspace is out of credits“ ab. Den letzten Auftrag (projektbasierte Agent-Dateien, Learnings aus dem archivierten Energievergleich NRW) hatte Codex nicht mehr begonnen. Claude Code hat ihn übernommen:
+
+- Lokales `main` auf `origin/main` (`26c8c7b`) rebased. Der lokale Commit `236d1be` war inhaltsgleich mit dem Squash-Merge #781 und entfiel. Sicherung: Branch `backup/pre-sync-2970c4c`.
+- Agent-Regeln liegen jetzt versioniert in `.rulesync/rules/`; `AGENTS.md` und `CLAUDE.md` werden daraus erzeugt (`~/KI-System/.tools/rulesync/node_modules/.bin/rulesync generate -c .rulesync/rulesync.jsonc`). Bereinigt: nicht existierender Pfad `_AI_Memory`, widersprüchliche Bewertungszahlen 204/4,96 (Zahlen stehen nur noch in `AGENT_RULES.md`/`SOURCES.md`). Neu: Abschnitt mit sechs Learnings aus dem Energievergleich-Archiv.
+- `src/lib/lead-client.ts`: Lead-Anfragen brechen nach 10 Sekunden ab und zeigen den Telefon-Fallback, statt endlos zu laden. Neuer Test in `src/lib/__tests__/lead-client.test.ts`.
+- `.github/workflows/gemini-review.yml`: `timeout-minutes: 10`, Trigger auf Pull Requests begrenzt, `issues: write` entfernt. Der Workflow scheitert weiterhin bei jedem Lauf nach etwa 20 Sekunden; die Ursache ist nicht geklärt (nicht repariert).
+- `orca.yaml` und der Projekt-Skill `.agents/skills/deploy-preview/` sind jetzt versioniert.
+- Nachweis: `npm run check` 0 Fehler/0 Warnungen/11 Hinweise, `npm run test:run` 38 Dateien/182 Tests bestanden, `npm run build` erfolgreich, Regressions-Grep ohne Treffer.
+
+Offen: Push nach GitHub (Freigabe des Owners), 30+ offene Draft-PRs der Jules-Bots (Bolt/Sentinel/Palette, viele Duplikate), 21 npm-Audit-Befunde, OSSAR-Fehler, Ursache des Gemini-Review-Fehlers.
+
+## Übergabe vom 27. November 2026
+
+Die öffentliche Website ist unter `https://www.automobile-quick.de/` erreichbar. Die Ergebnisse zu Bestand, Tests, Build und offenen Befunden stehen in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
+Der projektspezifische Test-Hook verarbeitet jetzt die Dateipfade von Claude-Änderungen und Codex-Patches. Der alte Codex-Hook übersah eine absichtlich fehlschlagende Assertion. Im direkten Test meldeten die reparierten Befehle den Testfehler mit Exit 2. Alle 18 Prüffälle bestanden. Codex erkennt die Registrierung für `apply_patch`. Für automatische Projekttests benötigt der Hook die Bestätigung in `/hooks`.
+
+Im lokalen Codex-Nutzerprofil sind die PostToolUse-Hooks von `remember` und `vercel` deaktiviert. Der Codex-App-Server bestätigte für beide `enabled=false`. Nach dem Neuladen um 20:08 Uhr zeigten die ersten elf Werkzeugereignisse des Orca-Chats keinen weiteren PostToolUse-Fehler. Beim Laden erschienen vier separate SessionStart-Meldungen zu geänderten Plugins.
+
+## Historische Übergabe
 - **Basis-Repo:** `/Users/joelcherinodiaz/KI-System/02_Projects/active/auto-hub`
 - **Branch:** `main` (Synchronisiert mit `origin/main`)
 - **Live Edge Deployment:** `https://automobile-quick.cherinojoel.workers.dev` (Aktiv, HTTP/2 200 OK)
