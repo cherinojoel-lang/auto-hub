@@ -72,11 +72,8 @@ Präsentationsfähige Lead-Website für Automobile Quick in Iserlohn-Letmathe.
   - Besichtigung anfragen
 
 ## Build-Hinweis
-Dieses Wix/Astro-Projekt kann lokal an @wix/editor-elements-definitions oder Wix CLI scheitern.
-Wenn npm install/build wegen Wix-internen Paketen fehlschlägt:
-- nicht weiter mit --force eskalieren
-- stattdessen statische Codeprüfung, Dateisuche und minimalen Patch durchführen
-- Build-Fehler sauber dokumentieren
+Astro 7 mit Node 24, npm ci und CI=true npm run build prüfen.
+Bei Fehlern den ersten Fehler dokumentieren und keine Installation erzwingen.
 EOF
 
 mkdir -p prompts docs

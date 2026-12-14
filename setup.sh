@@ -36,7 +36,7 @@ if [ ! -f .npmrc ]; then
     echo "⚠️ .npmrc missing. Creating default .npmrc..."
     cat << 'NPMRC_EOF' > .npmrc
 registry=https://registry.npmjs.org/
-@wix:registry=https://registry.npmjs.org/
+legacy-peer-deps=true
 NPMRC_EOF
     echo "✅ .npmrc created successfully."
 else
@@ -45,14 +45,8 @@ fi
 
 echo ""
 echo "=== Installing Dependencies ==="
-echo "Running 'npm install'..."
-# Ignore failure for wix elements to allow the script to continue (set +e temporarily)
-set +e
-npm install
-if [ $? -ne 0 ]; then
-    echo "⚠️ npm install finished with warnings/errors (expected for @wix/editor-elements-definitions in local environments)."
-fi
-set -e
+echo "Running npm ci"
+npm ci || exit 1
 
 echo ""
 echo "=== Building Project ==="
