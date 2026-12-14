@@ -10,7 +10,7 @@ type Props = {
 const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
 export default function TurnstileWidget({
-  siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY,
+  siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAGvx8i_hePXnExUM',
   onToken,
   onExpire,
   action = 'lead_form'

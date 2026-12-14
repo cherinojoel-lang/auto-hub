@@ -68,7 +68,7 @@ function storeFirstTouchAttribution() {
   }
 }
 
-export default function LeadForm({ vehicleId = '', topic = '', turnstileSiteKey = '' }: Props) {
+export default function LeadForm({ vehicleId = '', topic = '', turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAGvx8i_hePXnExUM' }: Props) {
   const [state, setState] = useState<SubmitState>({ status: 'idle' });
   const [attribution, setAttribution] = useState<Attribution>(emptyAttribution);
   const [turnstileToken, setTurnstileToken] = useState('');
