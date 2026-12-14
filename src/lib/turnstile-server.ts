@@ -57,8 +57,8 @@ export async function verifyTurnstileToken(token: string, remoteIp?: string | nu
 
   const result = await response.json() as SiteverifyResponse;
   const allowedHostname = runtimeEnv.TURNSTILE_ALLOWED_HOSTNAME?.trim();
-  const correctHost = !allowedHostname || result.hostname === allowedHostname;
-  const correctAction = !result.action || result.action === 'lead_form';
+  const correctHost = !!result.hostname && !!allowedHostname?.split(',').map(h => h.trim()).includes(result.hostname);
+  const correctAction = result.action === 'lead_form';
 
   if (!result.success || !correctHost || !correctAction) {
     throw new TurnstileRejectedError();

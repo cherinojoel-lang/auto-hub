@@ -1,3 +1,5 @@
+> 14.12.2026 · Maßgeblich ist docs/adr/0001-runtime-and-database.md. Astro 7, Workers, D1 auto-quick-eu. Alte D1 und Live-Worker unverändert. Keine Live-Freigabe.
+
 # Automobile Quick — Hard Go-Live P0 Runbook
 
 Production cutover is **NO-GO** unless every P0 gate below has fresh evidence and a named owner approval.
@@ -13,7 +15,7 @@ Production cutover is **NO-GO** unless every P0 gate below has fresh evidence an
 - Preview inventory removed/replaced by authoritative read-model data before indexing.
 
 ### 2. Lead capture and sales delivery
-- Form creates a durable `lead_id` in Supabase before success UI.
+- Form creates a durable `lead_id` in D1 before success UI.
 - Required lifecycle supported: `new -> contacted -> qualified -> appointment -> test_drive/offer -> sold | lost`.
 - Vehicle ID, landing page, channel and campaign/click attribution persist with the lead.
 - Form tested with and without optional marketing consent.
@@ -48,7 +50,7 @@ Production cutover is **NO-GO** unless every P0 gate below has fresh evidence an
 
 ### 7. Security
 - No secrets in Git, Drive or chat.
-- Supabase secret key remains server-only.
+- Turnstile and mail secrets remain server-only.
 - Repository dependency/security findings reviewed; no open critical/high production-relevant issue accepted without documented risk decision.
 - Least-privilege production credentials configured.
 

@@ -40,7 +40,7 @@ describe('POST /api/leads', () => {
     mockVerifyTurnstileToken.mockResolvedValueOnce(undefined);
     const mockStmt = {
       bind: vi.fn().mockReturnThis(),
-      run: vi.fn().mockResolvedValue({ success: true, meta: { changes: 1 } }),
+      first: vi.fn().mockResolvedValue({id:'lead-id'}),
     };
     mockPrepare.mockReturnValue(mockStmt);
 
@@ -63,6 +63,6 @@ describe('POST /api/leads', () => {
     expect(data.ok).toBe(true);
     expect(data.lead_id).toBeDefined();
     expect(mockPrepare).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO lead_inquiries'));
-    expect(mockStmt.run).toHaveBeenCalled();
+    expect(mockStmt.first).toHaveBeenCalled();
   });
 });

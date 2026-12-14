@@ -1,3 +1,5 @@
+> 14.12.2026 · Maßgeblich ist docs/adr/0001-runtime-and-database.md. Astro 7, Workers, D1 auto-quick-eu. Alte D1 und Live-Worker unverändert. Keine Live-Freigabe.
+
 # Automobile Quick — Authoritative Preproduction & Cutover Manifest
 
 **Status:** preproduction candidate only  
@@ -23,7 +25,7 @@ vehicles are not counted as currently available marketplace inventory.
 
 ## 2. Runtime
 
-- Astro: **6.4.x**
+- Astro: **7.x**
 - TypeScript + React islands/current React application surface
 - Cloudflare adapter: `@astrojs/cloudflare`
 - Wrangler: **4.95.x**
@@ -74,8 +76,8 @@ There must be no permanent Automobile Quick production architecture based on:
 
 Required secret names:
 
-- `SUPABASE_URL`
-- `SUPABASE_SECRET_KEY`
+- `DB` (D1 auto-quick-eu)
+- `TURNSTILE_ALLOWED_HOSTNAME`
 - `TURNSTILE_SITE_KEY`
 - `TURNSTILE_SECRET_KEY`
 
@@ -134,7 +136,7 @@ A successful lead response is valid only after:
 
 1. payload validation;
 2. server-side Turnstile validation where required;
-3. durable Supabase write with lead ID;
+3. atomic D1 write and notification enqueue with lead ID;
 4. vehicle/source/consent context persisted.
 
 Preview must fail closed when the safe preview lead backend is intentionally unavailable.

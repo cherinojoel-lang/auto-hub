@@ -1,3 +1,4 @@
+import TurnstileWidget from '@/components/TurnstileWidget';
 import { z } from 'zod';
 import { Phone, MessageCircle, Mail, Clock } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
@@ -81,6 +82,9 @@ export default function ContactSection() {
     message: '',
   });
   const [formErrors, setFormErrors] = useState<FormErrors>({});
+  const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
+  const [attempt, setAttempt] = useState(0);
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -139,6 +143,8 @@ export default function ContactSection() {
     try {
       console.log('Submitting form...');
       const res = await submitLead({
+        request_key: requestKey,
+        turnstile_token: turnstileToken,
         name: formData.name,
         email: formData.email,
         phone: formData.phone || undefined,
@@ -147,6 +153,7 @@ export default function ContactSection() {
       });
 
       if (res.success) {
+        setRequestKey(crypto.randomUUID());
         setSubmitSuccess(true);
         setSubmitError(null);
         setFormData({ name: '', email: '', phone: '', message: '' });
@@ -160,6 +167,8 @@ export default function ContactSection() {
       setSubmitSuccess(false);
       setSubmitError('Ihre Anfrage konnte nicht übermittelt werden. Bitte rufen Sie uns direkt an: +49 (0) 2374 / 912912.');
     } finally {
+      setTurnstileToken("");
+      setAttempt(n => n + 1);
       setIsSubmitting(false);
     }
   };
@@ -395,6 +404,7 @@ export default function ContactSection() {
               </div>
 
               {/* Submit Button */}
+              <TurnstileWidget key={attempt} onToken={setTurnstileToken} />
               <button
                 type="submit"
                 disabled={isSubmitting}

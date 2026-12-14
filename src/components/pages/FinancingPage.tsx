@@ -1,3 +1,4 @@
+import TurnstileWidget from '@/components/TurnstileWidget';
 import { useState, useEffect } from 'react';
 import { Zap, Percent, Clock } from 'lucide-react';
 import { updateMetaTags, getStructuredDataBreadcrumb } from '@/lib/seo';
@@ -16,6 +17,9 @@ export default function FinancingPage() {
     vehicle: '',
     message: '',
   });
+  const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
+  const [attempt, setAttempt] = useState(0);
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -47,6 +51,8 @@ export default function FinancingPage() {
 
     try {
       const res = await submitLead({
+        request_key: requestKey,
+        turnstile_token: turnstileToken,
         name: formData.name,
         phone: formData.phone || undefined,
         email: formData.email || undefined,
@@ -55,6 +61,7 @@ export default function FinancingPage() {
       });
 
       if (res.success) {
+        setRequestKey(crypto.randomUUID());
         setSubmitSuccess(true);
         setSubmitError(null);
         setFormData({
@@ -73,6 +80,8 @@ export default function FinancingPage() {
       setSubmitSuccess(false);
       setSubmitError('Ihre Anfrage konnte nicht übermittelt werden. Bitte rufen Sie uns direkt an: +49 (0) 2374 / 912912.');
     } finally {
+      setTurnstileToken("");
+      setAttempt(n => n + 1);
       setIsSubmitting(false);
     }
   };
@@ -262,6 +271,7 @@ export default function FinancingPage() {
                 />
               </div>
 
+              <TurnstileWidget key={attempt} onToken={setTurnstileToken} />
               <button
                 type="submit"
                 disabled={isSubmitting}

@@ -1,0 +1,23 @@
+{
+  "name": "aq-notify",
+  "main": "notify.ts",
+  "compatibility_date": "2026-05-31",
+  "workers_dev": false,
+  "preview_urls": false,
+  "account_id": "043ec899a435f150995d89f402ed7b12",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "auto-quick-eu",
+      "database_id": "8f974360-1a49-4e20-bff8-7681589f0d24"
+    }
+  ],
+  "vars": {
+    "ENABLE_MAIL": "false"
+  },
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  }
+}

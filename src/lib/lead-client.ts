@@ -1,4 +1,5 @@
 export type SubmitLeadParams = {
+  request_key?: string;
   name: string;
   email?: string;
   phone?: string;
@@ -31,11 +32,11 @@ export async function submitLead(params: SubmitLeadParams): Promise<SubmitLeadRe
 
     const data = await res.json().catch(() => ({}));
 
-    if (res.ok && data.ok) {
+    if (res.ok && data.ok && typeof data.lead_id === "string" && data.lead_id.length > 0) {
       return { success: true, leadId: data.lead_id };
     }
 
-    if (data.error === 'preview_mode' || res.status === 503) {
+    if (data.error === 'preview_mode') {
       return {
         success: false,
         error: 'In der Vorschau-Umgebung ist der Formularversand deaktiviert. Bitte rufen Sie uns direkt an: +49 (0) 2374 / 912912.',

@@ -63,7 +63,7 @@ export type NormalizedLead = {
   consent_analytics: boolean;
   consent_marketing: boolean;
   consent_updated_at: string | null;
-  privacy_acknowledged_at: string;
+  privacy_acknowledged_at: string | null;
 };
 
 function text(value: unknown, maxLength = 500): string | null {
@@ -88,7 +88,7 @@ export function normalizeLeadInput(input: LeadInput): NormalizedLead {
   const rawIntent = text(input.intent, 40) ?? 'general';
   if (!LEAD_INTENTS.includes(rawIntent as LeadIntent)) throw new Error('invalid_intent');
 
-  const now = new Date().toISOString();
+
 
   return {
     name,
@@ -113,6 +113,6 @@ export function normalizeLeadInput(input: LeadInput): NormalizedLead {
     consent_analytics: flag(input.consent_analytics),
     consent_marketing: flag(input.consent_marketing),
     consent_updated_at: text(input.consent_updated_at, 80),
-    privacy_acknowledged_at: text(input.privacy_acknowledged_at, 80) ?? now,
+    privacy_acknowledged_at: text(input.privacy_acknowledged_at, 80),
   };
 }

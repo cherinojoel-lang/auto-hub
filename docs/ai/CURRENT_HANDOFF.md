@@ -1,3 +1,7 @@
+> 14.12.2026 · Maßgeblich ist docs/adr/0001-runtime-and-database.md. Astro 7, Workers, D1 auto-quick-eu. Alte D1 und Live-Worker unverändert. Keine Live-Freigabe.
+
+## Historische Übergabe (vor 14.12.2026)
+
 # Current Handoff: Automobile Quick / AutoHub
 
 ## Start Here

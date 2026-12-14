@@ -19,6 +19,8 @@ export default function TradeInPage() {
     fuel: '',
     message: '',
   });
+  const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
+  const [attempt, setAttempt] = useState(0);
   const [turnstileToken, setTurnstileToken] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
@@ -55,6 +57,7 @@ export default function TradeInPage() {
 
     try {
       const res = await submitLead({
+        request_key: requestKey,
         name: formData.name,
         email: formData.email || undefined,
         phone: formData.phone || undefined,
@@ -64,6 +67,7 @@ export default function TradeInPage() {
       });
 
       if (res.success) {
+        setRequestKey(crypto.randomUUID());
         setSubmitSuccess(true);
         setSubmitError(null);
         setFormData({
@@ -87,6 +91,8 @@ export default function TradeInPage() {
       setSubmitSuccess(false);
       setSubmitError('Ihre Anfrage konnte nicht übermittelt werden. Bitte rufen Sie uns direkt an: +49 (0) 2374 / 912912.');
     } finally {
+      setTurnstileToken("");
+      setAttempt(n => n + 1);
       setIsSubmitting(false);
     }
   };
@@ -315,7 +321,7 @@ export default function TradeInPage() {
               </div>
 
               {/* Cloudflare Turnstile Spam-Schutz */}
-              <TurnstileWidget onToken={setTurnstileToken} />
+              <TurnstileWidget key={attempt} onToken={setTurnstileToken} />
 
               <button
                 type="submit"

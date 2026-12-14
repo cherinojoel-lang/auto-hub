@@ -72,6 +72,7 @@ export default function LeadForm({ vehicleId = '', topic = '', turnstileSiteKey 
   const [state, setState] = useState<SubmitState>({ status: 'idle' });
   const [attribution, setAttribution] = useState<Attribution>(emptyAttribution);
   const [turnstileToken, setTurnstileToken] = useState('');
+  const requestKey = useRef(crypto.randomUUID());
   const turnstileContainer = useRef<HTMLDivElement>(null);
   const turnstileWidgetId = useRef<string | null>(null);
 
@@ -144,6 +145,7 @@ export default function LeadForm({ vehicleId = '', topic = '', turnstileSiteKey 
     const intent = topic === 'finance' ? 'finance' : topic === 'trade-in' ? 'trade-in' : topic === 'appointment' ? 'appointment' : vehicleId ? 'vehicle' : 'general';
 
     const payload = {
+      request_key: requestKey.current,
       name: form.get('name'),
       email: form.get('email'),
       phone: form.get('phone'),
@@ -174,9 +176,8 @@ export default function LeadForm({ vehicleId = '', topic = '', turnstileSiteKey 
       if (response.ok && result.ok && result.lead_id) {
         setState({ status: 'success', leadId: result.lead_id });
         formElement.reset();
-        setTurnstileToken('');
-        const api = (window as TurnstileWindow).turnstile;
-        if (api && turnstileWidgetId.current) api.reset(turnstileWidgetId.current);
+        requestKey.current = crypto.randomUUID();
+
         return;
       }
 
@@ -195,6 +196,10 @@ export default function LeadForm({ vehicleId = '', topic = '', turnstileSiteKey 
       setState({ status: 'error', message: knownErrors[result.error ?? ''] ?? 'Die Anfrage konnte nicht gesendet werden.' });
     } catch {
       setState({ status: 'error', message: 'Die Verbindung ist fehlgeschlagen. Bitte versuchen Sie es erneut.' });
+    } finally {
+      setTurnstileToken('');
+      const api = (window as TurnstileWindow).turnstile;
+      if (api && turnstileWidgetId.current) api.reset(turnstileWidgetId.current);
     }
   }
 

@@ -10,7 +10,7 @@ type Props = {
 const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
 export default function TurnstileWidget({
-  siteKey = '1x00000000000000000000AA',
+  siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY,
   onToken,
   onExpire,
   action = 'lead_form'
@@ -67,13 +67,14 @@ export default function TurnstileWidget({
       cancelled = true;
       if (widgetId.current && (window as any).turnstile) {
         try {
-          (window as any).turnstile.reset(widgetId.current);
+          (window as any).turnstile.remove(widgetId.current);
         } catch {}
         widgetId.current = null;
       }
     };
   }, [siteKey, action]);
 
+  if (!siteKey) return <p role="alert">Spam-Schutz nicht verfügbar. Bitte rufen Sie uns an.</p>;
   return (
     <div className="my-3 min-h-[65px] flex items-center justify-center">
       <div ref={containerRef} aria-label="Cloudflare Turnstile Spam-Schutz" />
