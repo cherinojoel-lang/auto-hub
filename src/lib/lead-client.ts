@@ -15,10 +15,16 @@ export type SubmitLeadResult = {
   isPreview?: boolean;
 };
 
+// Without a limit, a hanging request leaves the visitor stuck on the spinner forever.
+const LEAD_REQUEST_TIMEOUT_MS = 10_000;
+
 export async function submitLead(params: SubmitLeadParams): Promise<SubmitLeadResult> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), LEAD_REQUEST_TIMEOUT_MS);
   try {
     const res = await fetch('/api/leads', {
       method: 'POST',
+      signal: controller.signal,
       headers: {
         'content-type': 'application/json',
       },
@@ -59,5 +65,7 @@ export async function submitLead(params: SubmitLeadParams): Promise<SubmitLeadRe
       success: false,
       error: 'Verbindungsfehler. Bitte kontaktieren Sie uns telefonisch: +49 (0) 2374 / 912912.',
     };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }

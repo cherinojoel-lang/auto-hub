@@ -9,6 +9,5 @@ Required read order:
 4. `docs/ai/CURRENT_HANDOFF.md`
 5. `docs/ai/AGENT_RULES.md`
 
-Global memory root: `/Users/joelcherinodiaz/ObsidianVault/_AI_Memory/`.
+Global brain: `~/KI-System/ObsidianVault/brain/` (`active_state.json` → `do_not_do`).
 Google Drive is only a curated exchange layer, not source of truth.
-

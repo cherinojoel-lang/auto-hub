@@ -1,0 +1,6 @@
+// Einzige Regelquelle. AGENTS.md/CLAUDE.md werden hieraus erzeugt: hier ändern, dann
+// npx -y rulesync@38.0.0 generate -c .rulesync/rulesync.jsonc  (Prüfen: ... generate --check -c ...)
+{
+  "targets": ["claudecode", "codexcli", "antigravity-cli"],
+  "features": ["rules"]
+}
