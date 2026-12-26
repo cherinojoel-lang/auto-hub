@@ -1,5 +1,13 @@
 # Current Handoff: Automobile Quick / AutoHub
 
+## Nachtrag 26. Dezember 2026: Regeldateien
+
+- `CLAUDE.md` importiert jetzt `AGENTS.md`. Quelle bleibt `.rulesync/rules/`.
+- Der globale Verweis zeigt auf `CANONICAL_STATE.md` und `NOW.md`; `active_state.json` wird nicht mehr gepflegt.
+- Setup für Cloud-Sitzungen ergänzt (`npm ci`, Vorschau ohne Cloudflare-Zugang).
+- Nachweis: `rulesync generate --check` ohne Abweichung, `npm run check` 0 Fehler, 38 Dateien/182 Tests bestanden, `npm run build` erfolgreich.
+- **Offen:** `npm audit` meldet jetzt 32 Befunde, davon 2 kritische (vorher 21).
+
 ## Übernahme am 28. November 2026
 
 - Zed wurde nicht weiter eingerichtet. Offizielle und deutsche Zed-App sowie
