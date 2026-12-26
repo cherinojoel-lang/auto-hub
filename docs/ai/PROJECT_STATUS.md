@@ -17,7 +17,7 @@ Zuletzt geprüft am 27. November 2026.
 - PR Status: PR #659 & PR #662 gemerged
 - Live Edge Worker URL: `https://automobile-quick.cherinojoel.workers.dev` (Version `f4d9740f-4028-43bf-afb1-02ec6e3bfbaa`, HTTP/2 200 OK)
 - Deployment target: Cloudflare Workers via `wrangler.jsonc` (Worker: `automobile-quick`)
-- Account: `cherinojoel@gmail.com` (`043ec899a435f150995d89f402ed7b12`)
+- Account: `043ec899a435f150995d89f402ed7b12`
 - Custom Domains: `automobile-quick.de` & `www.automobile-quick.de` als Trigger registriert
 - Zone: `automobile-quick.de` (Status: `pending` DNS delegation at registrar All-Inkl)
 
