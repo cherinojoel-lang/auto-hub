@@ -52,7 +52,7 @@
     "@react-hook/resize-observer": "2.0.2",
     "@tailwindcss/container-queries": "0.1.1",
     "@tailwindcss/typography": "0.5.16",
-    "astro": "^7.3.2",
+    "astro": "^7.4.8",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
@@ -90,6 +90,10 @@
     "@astrojs/language-server": "^2.16.10",
     "volar-service-yaml": "^0.0.71",
     "yaml-language-server": "^1.23.0",
-    "yaml": "^2.9.0"
+    "yaml": "^2.9.0",
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "fast-uri": "^3.1.9",
+    "postcss-selector-parser": "^6.1.6"
   }
 }

@@ -20,6 +20,7 @@ export default function TradeInPage() {
     message: '',
   });
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileAttempt, setTurnstileAttempt] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -77,7 +78,6 @@ export default function TradeInPage() {
           fuel: '',
           message: '',
         });
-        setTurnstileToken('');
         setTimeout(() => setSubmitSuccess(false), 5000);
       } else {
         setSubmitSuccess(false);
@@ -88,6 +88,9 @@ export default function TradeInPage() {
       setSubmitError('Ihre Anfrage konnte nicht übermittelt werden. Bitte rufen Sie uns direkt an: +49 (0) 2374 / 912912.');
     } finally {
       setIsSubmitting(false);
+      // Tokens are single use: remount the widget so a retry gets a fresh one.
+      setTurnstileToken('');
+      setTurnstileAttempt((attempt) => attempt + 1);
     }
   };
 
@@ -191,26 +194,30 @@ export default function TradeInPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
+                  <label htmlFor="tradein-name" className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
                     Name *
                   </label>
                   <input
+                    id="tradein-name"
                     type="text"
                     required
                     value={formData.name}
+                    maxLength={120}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm"
                     placeholder="Ihr vollständiger Name"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
+                  <label htmlFor="tradein-phone" className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
                     Telefonnummer *
                   </label>
                   <input
+                    id="tradein-phone"
                     type="tel"
                     required
                     value={formData.phone}
+                    maxLength={80}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm"
                     placeholder="z. B. 0171 1234567"
@@ -219,12 +226,14 @@ export default function TradeInPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
+                <label htmlFor="tradein-email" className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
                   E-Mail-Adresse (optional)
                 </label>
                 <input
+                  id="tradein-email"
                   type="email"
                   value={formData.email}
+                  maxLength={254}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm"
                   placeholder="ihre.email@example.com"
@@ -233,24 +242,28 @@ export default function TradeInPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
+                  <label htmlFor="tradein-brand" className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
                     Marke
                   </label>
                   <input
+                    id="tradein-brand"
                     type="text"
                     value={formData.brand}
+                    maxLength={80}
                     onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
                     className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm"
                     placeholder="z. B. Volkswagen, BMW, Opel"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
+                  <label htmlFor="tradein-model" className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
                     Modell
                   </label>
                   <input
+                    id="tradein-model"
                     type="text"
                     value={formData.model}
+                    maxLength={80}
                     onChange={(e) => setFormData({ ...formData, model: e.target.value })}
                     className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm"
                     placeholder="z. B. Golf, 3er, Corsa"
@@ -260,34 +273,39 @@ export default function TradeInPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
+                  <label htmlFor="tradein-first-registration" className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
                     Erstzulassung
                   </label>
                   <input
+                    id="tradein-first-registration"
                     type="text"
                     value={formData.firstRegistration}
+                    maxLength={40}
                     onChange={(e) => setFormData({ ...formData, firstRegistration: e.target.value })}
                     className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm"
                     placeholder="z. B. 05/2018"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
+                  <label htmlFor="tradein-mileage" className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
                     Kilometerstand
                   </label>
                   <input
+                    id="tradein-mileage"
                     type="text"
                     value={formData.mileage}
+                    maxLength={40}
                     onChange={(e) => setFormData({ ...formData, mileage: e.target.value })}
                     className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm"
                     placeholder="z. B. 85.000"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
+                  <label htmlFor="tradein-fuel" className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
                     Kraftstoff
                   </label>
                   <select
+                    id="tradein-fuel"
                     value={formData.fuel}
                     onChange={(e) => setFormData({ ...formData, fuel: e.target.value })}
                     className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm bg-white"
@@ -302,11 +320,13 @@ export default function TradeInPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
+                <label htmlFor="tradein-message" className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1.5">
                   Nachricht / Zustand / Ausstattung
                 </label>
                 <textarea
+                  id="tradein-message"
                   value={formData.message}
+                  maxLength={3500}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   rows={3}
                   className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm resize-none"
@@ -315,11 +335,12 @@ export default function TradeInPage() {
               </div>
 
               {/* Cloudflare Turnstile Spam-Schutz */}
-              <TurnstileWidget onToken={setTurnstileToken} />
+              <TurnstileWidget key={turnstileAttempt} onToken={setTurnstileToken} />
 
               <button
                 type="submit"
                 disabled={isSubmitting}
+                aria-busy={isSubmitting}
                 className="w-full py-3.5 bg-secondary text-white font-bold rounded-md hover:bg-cta-hover transition-colors disabled:opacity-50 min-h-[48px] text-base"
               >
                 {isSubmitting ? 'Wird gesendet...' : 'Unverbindliche Anfrage senden'}

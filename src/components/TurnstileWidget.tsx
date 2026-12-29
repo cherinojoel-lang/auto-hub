@@ -9,8 +9,11 @@ type Props = {
 
 const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
+// Cloudflare's always-pass test key. The live site needs PUBLIC_TURNSTILE_SITE_KEY at build time.
+const DEFAULT_SITE_KEY = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
+
 export default function TurnstileWidget({
-  siteKey = '1x00000000000000000000AA',
+  siteKey = DEFAULT_SITE_KEY,
   onToken,
   onExpire,
   action = 'lead_form'
@@ -67,7 +70,7 @@ export default function TurnstileWidget({
       cancelled = true;
       if (widgetId.current && (window as any).turnstile) {
         try {
-          (window as any).turnstile.reset(widgetId.current);
+          (window as any).turnstile.remove(widgetId.current);
         } catch {}
         widgetId.current = null;
       }
