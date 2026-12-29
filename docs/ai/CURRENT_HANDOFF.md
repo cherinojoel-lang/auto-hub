@@ -9,10 +9,10 @@ Joel will die 672 offenen Jules-PRs nicht schließen, sondern die Probleme löse
 - `/api/ai/enrich` verlangt `Authorization: Bearer <ADMIN_API_SECRET>` und bleibt ohne dieses Secret gesperrt. Interne Fehlertexte gehen nicht mehr an den Client (auch bei `/api/leads`).
 - Eingabelängen, Labels, `aria-busy` und Fehlerzuordnung ergänzt; „öffnet 02 09:00“ heißt jetzt „öffnet Di 09:00“.
 - Fahrzeugfilter in einem Durchlauf, Kartendaten und Währungsformat nicht mehr bei jedem Rendern neu.
-- npm-Audit: 32 auf 14 Befunde, 0 kritisch, nur Lockfile. Der Rest braucht Major-Updates (u. a. zod 4, jsdom 31) oder hat keinen passenden Fix.
+- npm-Audit: 32 auf 6 Befunde, 0 kritisch. Astro auf 7.4.8 (ab 7.4.10 verlangt ein Astro-Plugin Vite 8, das Projekt nutzt Vite 6), vier `overrides` für css-select, css-what, fast-uri und postcss-selector-parser. Der Rest braucht Major-Updates (zod 4, jsdom 31, `@typescript-eslint/parser` 8).
 - Nachweis: `check` 0 Fehler, 39 Dateien/193 Tests bestanden, `build` erfolgreich, vier Formulare im Browser mit simuliertem Turnstile geprüft.
 
-Offen (Owner): `PUBLIC_TURNSTILE_SITE_KEY` und das passende `TURNSTILE_SECRET_KEY` prüfen; `ADMIN_API_SECRET` nur setzen, wenn die KI-Schnittstelle gebraucht wird. Offen (technisch): React-Hydrationsfehler #418/#423/#425 auf mindestens einer Seite, schon auf `main`; Gemini-Review- und OSSAR-Fehler.
+Offen (Owner): `PUBLIC_TURNSTILE_SITE_KEY` und das passende `TURNSTILE_SECRET_KEY` prüfen; `ADMIN_API_SECRET` nur setzen, wenn die KI-Schnittstelle gebraucht wird. Offen (technisch): React-Hydrationsfehler #418/#423/#425 auf mindestens einer Seite, schon auf `main`; OSSAR scheitert, weil Windows den Symlink-Namen `run_all_phases.` (Punkt am Ende) nicht auschecken kann; Gemini-Review scheitert an einem ungültigen `GEMINI_API_KEY` (401).
 
 ## Übernahme am 28. November 2026
 
