@@ -6,6 +6,7 @@ import { PAGE_METADATA, SITE_CONFIG } from '@/lib/seo-config';
 import FinancingCalculatorSection from '@/components/FinancingCalculatorSection';
 import { submitLead } from '@/lib/lead-client';
 import { AnimatedElement } from '@/components/ui/animated-element';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 
 export default function FinancingPage() {
@@ -16,6 +17,8 @@ export default function FinancingPage() {
     vehicle: '',
     message: '',
   });
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileAttempt, setTurnstileAttempt] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -52,6 +55,7 @@ export default function FinancingPage() {
         email: formData.email || undefined,
         message: fullMessage,
         intent: 'finance',
+        turnstile_token: turnstileToken || undefined,
       });
 
       if (res.success) {
@@ -74,6 +78,9 @@ export default function FinancingPage() {
       setSubmitError('Ihre Anfrage konnte nicht übermittelt werden. Bitte rufen Sie uns direkt an: +49 (0) 2374 / 912912.');
     } finally {
       setIsSubmitting(false);
+      // Tokens are single use: remount the widget so a retry gets a fresh one.
+      setTurnstileToken('');
+      setTurnstileAttempt((attempt) => attempt + 1);
     }
   };
 
@@ -197,6 +204,7 @@ export default function FinancingPage() {
                   type="text"
                   required
                   value={formData.name}
+                  maxLength={120}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm"
                   placeholder="Ihr vollständiger Name"
@@ -213,6 +221,7 @@ export default function FinancingPage() {
                     type="tel"
                     required
                     value={formData.phone}
+                    maxLength={80}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm"
                     placeholder="+49 (0) 123 / 456789"
@@ -227,6 +236,7 @@ export default function FinancingPage() {
                     id="financing-email"
                     type="email"
                     value={formData.email}
+                    maxLength={254}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm"
                     placeholder="ihre.email@example.com"
@@ -242,6 +252,7 @@ export default function FinancingPage() {
                   id="financing-vehicle"
                   type="text"
                   value={formData.vehicle}
+                  maxLength={160}
                   onChange={(e) => setFormData({ ...formData, vehicle: e.target.value })}
                   className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm"
                   placeholder="z. B. BMW X1, Fiat 500, Opel Corsa..."
@@ -255,12 +266,16 @@ export default function FinancingPage() {
                 <textarea
                   id="financing-message"
                   value={formData.message}
+                  maxLength={3500}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   rows={3}
                   className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm resize-none"
                   placeholder="Gewünschte Laufzeit, Anzahlung oder sonstige Fragen..."
                 />
               </div>
+
+              {/* Cloudflare Turnstile Spam-Schutz */}
+              <TurnstileWidget key={turnstileAttempt} onToken={setTurnstileToken} />
 
               <button
                 type="submit"

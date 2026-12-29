@@ -24,6 +24,12 @@ function json(body: unknown, status = 200) {
 }
 
 export const POST: APIRoute = async ({ request }) => {
+  // Every call costs Workers AI quota. Fails closed while the secret is not set.
+  const expectedSecret = (env as unknown as { ADMIN_API_SECRET?: string }).ADMIN_API_SECRET;
+  if (!expectedSecret || request.headers.get('Authorization') !== `Bearer ${expectedSecret}`) {
+    return json({ ok: false, error: 'unauthorized' }, 401);
+  }
+
   let body: VehicleEnrichInput;
   try {
     body = (await request.json()) as VehicleEnrichInput;
@@ -66,10 +72,7 @@ Antworte strukturiert mit:
       vehicle: `${body.make} ${body.model}`,
     });
   } catch (error) {
-    return json({
-      ok: false,
-      error: 'ai_inference_failed',
-      details: error instanceof Error ? error.message : String(error),
-    }, 500);
+    console.error('AI enrichment inference failed:', error);
+    return json({ ok: false, error: 'ai_inference_failed' }, 500);
   }
 };

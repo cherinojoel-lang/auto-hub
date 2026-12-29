@@ -15,6 +15,8 @@ export const prerender = false;
 
 const runtimeEnv = env;
 
+const CLIENT_LEAD_ERRORS = ['name_required', 'contact_required', 'invalid_intent'];
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -59,10 +61,10 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     lead = normalizeLeadInput(raw);
   } catch (error) {
-    return json({
-      ok: false,
-      error: error instanceof Error ? error.message : 'invalid_lead',
-    }, 400);
+    const code = error instanceof Error && CLIENT_LEAD_ERRORS.includes(error.message)
+      ? error.message
+      : 'invalid_lead';
+    return json({ ok: false, error: code }, 400);
   }
 
   try {

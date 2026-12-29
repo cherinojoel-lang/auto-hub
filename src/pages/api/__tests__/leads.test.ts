@@ -65,4 +65,19 @@ describe('POST /api/leads', () => {
     expect(mockPrepare).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO lead_inquiries'));
     expect(mockStmt.run).toHaveBeenCalled();
   });
+
+  it.each([
+    [{ email: 'max@example.com' }, 'name_required'],
+    [{ name: 'Max' }, 'contact_required'],
+    [{ name: 'Max', phone: '1', intent: 'nope' }, 'invalid_intent'],
+  ])('returns the known validation code for %j', async (lead, code) => {
+    const request = new Request('https://automobile-quick.de/api/leads', {
+      method: 'POST',
+      body: JSON.stringify({ turnstile_token: 'valid-test-token', ...lead }),
+    });
+
+    const response = await POST({ request } as any);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ ok: false, error: code });
+  });
 });

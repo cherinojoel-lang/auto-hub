@@ -194,6 +194,23 @@ export default function VehiclesPage() {
     setSearchParams(params);
   };
 
+  const vehicleCards = useMemo(
+    () =>
+      sortedVehicles.map((vehicle) => {
+        const parsedTitle = splitMarketplaceTitle(vehicle.title);
+        return {
+          vehicle,
+          imageCount: getVehicleImageCount(vehicle),
+          transmission: getTransmission(vehicle),
+          parsedTitle,
+          featureChips: parsedTitle.highlights.length
+            ? parsedTitle.highlights
+            : getFeatureChips(vehicle).slice(0, 3),
+        };
+      }),
+    [sortedVehicles],
+  );
+
   const filterFields = (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
       <label className="grid gap-2 text-xs font-bold uppercase tracking-wide text-foreground">
@@ -472,14 +489,7 @@ export default function VehiclesPage() {
 
         {sortedVehicles.length > 0 ? (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-            {sortedVehicles.map((vehicle, index) => {
-              const imageCount = getVehicleImageCount(vehicle);
-              const transmission = getTransmission(vehicle);
-              const parsedTitle = splitMarketplaceTitle(vehicle.title);
-              const featureChips = parsedTitle.highlights.length
-                ? parsedTitle.highlights
-                : getFeatureChips(vehicle).slice(0, 3);
-
+            {vehicleCards.map(({ vehicle, imageCount, transmission, parsedTitle, featureChips }, index) => {
               return (
                 <article
                   key={vehicle.id}

@@ -5,6 +5,7 @@ const mockAiRun = vi.fn();
 
 vi.mock('cloudflare:workers', () => ({
   env: {
+    ADMIN_API_SECRET: 'test-secret',
     AI: {
       run: (...args: unknown[]) => mockAiRun(...args),
     },
@@ -16,11 +17,38 @@ describe('POST /api/ai/enrich', () => {
     vi.clearAllMocks();
   });
 
+  it.each([undefined, 'Bearer wrong', 'test-secret'])('returns 401 for authorization %s', async (authorization) => {
+    const request = new Request('https://automobile-quick.de/api/ai/enrich', {
+      method: 'POST',
+      body: JSON.stringify({ make: 'Audi', model: 'A4' }),
+      headers: authorization ? { Authorization: authorization } : {},
+    });
+
+    const response = await POST({ request } as any);
+    expect(response.status).toBe(401);
+    expect(mockAiRun).not.toHaveBeenCalled();
+  });
+
+  it('does not expose internal error details when inference fails', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockAiRun.mockRejectedValueOnce(new Error('internal binding detail'));
+    const request = new Request('https://automobile-quick.de/api/ai/enrich', {
+      method: 'POST',
+      body: JSON.stringify({ make: 'Audi', model: 'A4' }),
+      headers: { Authorization: 'Bearer test-secret' },
+    });
+
+    const response = await POST({ request } as any);
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ ok: false, error: 'ai_inference_failed' });
+    errorSpy.mockRestore();
+  });
+
   it('returns 400 when make or model is missing', async () => {
     const request = new Request('https://automobile-quick.de/api/ai/enrich', {
       method: 'POST',
       body: JSON.stringify({ make: 'Audi' }),
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', Authorization: 'Bearer test-secret' },
     });
 
     const response = await POST({ request } as any);
@@ -45,7 +73,7 @@ describe('POST /api/ai/enrich', () => {
         power_hp: 190,
         features: ['Panoramadach', 'Matrix-LED', 'Navigation Plus'],
       }),
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', Authorization: 'Bearer test-secret' },
     });
 
     const response = await POST({ request } as any);

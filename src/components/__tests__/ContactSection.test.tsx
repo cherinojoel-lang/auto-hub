@@ -1,6 +1,9 @@
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import ContactSection from '../ContactSection';
 import { vi } from 'vitest';
+import { submitLead } from '@/lib/lead-client';
+
+vi.mock('@/lib/lead-client', () => ({ submitLead: vi.fn() }));
 
 describe('ContactSection', () => {
   it('renders successfully', () => {
@@ -25,9 +28,7 @@ describe('ContactSection', () => {
     fireEvent.change(nameInput, { target: { value: 'Test User' } });
     fireEvent.change(emailInput, { target: { value: 'test@example.com' } });
 
-    const logSpy = vi.spyOn(console, 'log').mockImplementationOnce(() => {
-      throw new Error('Submission failed');
-    });
+    vi.mocked(submitLead).mockRejectedValueOnce(new Error('Submission failed'));
 
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -38,7 +39,6 @@ describe('ContactSection', () => {
       expect(errorCall).toBeTruthy();
     });
 
-    logSpy.mockRestore();
     errorSpy.mockRestore();
   });
 });

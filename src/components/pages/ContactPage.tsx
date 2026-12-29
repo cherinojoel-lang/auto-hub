@@ -15,6 +15,7 @@ export default function ContactPage() {
     message: '',
   });
   const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileAttempt, setTurnstileAttempt] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -53,7 +54,6 @@ export default function ContactPage() {
         setSubmitSuccess(true);
         setSubmitError(null);
         setFormData({ name: '', email: '', phone: '', message: '' });
-        setTurnstileToken('');
         setTimeout(() => setSubmitSuccess(false), 5000);
       } else {
         setSubmitSuccess(false);
@@ -64,6 +64,9 @@ export default function ContactPage() {
       setSubmitError('Ihre Nachricht konnte nicht übermittelt werden. Bitte rufen Sie uns direkt an: +49 (0) 2374 / 912912.');
     } finally {
       setIsSubmitting(false);
+      // Tokens are single use: remount the widget so a retry gets a fresh one.
+      setTurnstileToken('');
+      setTurnstileAttempt((attempt) => attempt + 1);
     }
   };
 
@@ -148,6 +151,7 @@ export default function ContactPage() {
                       name="name"
                       required
                       value={formData.name}
+                      maxLength={120}
                       onChange={handleChange}
                       className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm"
                       placeholder="Ihr vollständiger Name"
@@ -167,6 +171,7 @@ export default function ContactPage() {
                       name="email"
                       required
                       value={formData.email}
+                      maxLength={254}
                       onChange={handleChange}
                       className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm"
                       placeholder="ihre.email@beispiel.de"
@@ -185,6 +190,7 @@ export default function ContactPage() {
                       id="phone"
                       name="phone"
                       value={formData.phone}
+                      maxLength={80}
                       onChange={handleChange}
                       className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm"
                       placeholder="z. B. 0171 1234567"
@@ -204,6 +210,7 @@ export default function ContactPage() {
                       required
                       rows={5}
                       value={formData.message}
+                      maxLength={4000}
                       onChange={handleChange}
                       className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary text-sm resize-none"
                       placeholder="Ihre Nachricht an uns..."
@@ -211,11 +218,12 @@ export default function ContactPage() {
                   </div>
 
                   {/* Cloudflare Turnstile Spam-Schutz */}
-                  <TurnstileWidget onToken={setTurnstileToken} />
+                  <TurnstileWidget key={turnstileAttempt} onToken={setTurnstileToken} />
 
                   <button
                     type="submit"
                     disabled={isSubmitting}
+                    aria-busy={isSubmitting}
                     className="w-full py-3.5 bg-secondary text-white font-bold rounded-md hover:bg-cta-hover transition-colors disabled:opacity-50 min-h-[48px] text-base"
                   >
                     {isSubmitting ? 'Wird gesendet...' : 'Nachricht absenden'}

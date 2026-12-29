@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { Phone, MessageCircle, Mail, Clock } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { submitLead } from '@/lib/lead-client';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 function isBusinessOpen() {
   const now = new Date();
@@ -39,7 +40,7 @@ function getNextOpeningTime() {
     if (day === 5) {
       return 'Sa 09:00';
     }
-    return `${String(day + 1).padStart(2, '0')} 09:00`;
+    return `${['Di', 'Mi', 'Do', 'Fr'][day - 1]} 09:00`;
   }
 
   // If it's Saturday before 9 AM
@@ -81,6 +82,8 @@ export default function ContactSection() {
     message: '',
   });
   const [formErrors, setFormErrors] = useState<FormErrors>({});
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileAttempt, setTurnstileAttempt] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -137,13 +140,13 @@ export default function ContactSection() {
     setSubmitError(null);
 
     try {
-      console.log('Submitting form...');
       const res = await submitLead({
         name: formData.name,
         email: formData.email,
         phone: formData.phone || undefined,
         message: formData.message || undefined,
         intent: 'general',
+        turnstile_token: turnstileToken || undefined,
       });
 
       if (res.success) {
@@ -161,6 +164,9 @@ export default function ContactSection() {
       setSubmitError('Ihre Anfrage konnte nicht übermittelt werden. Bitte rufen Sie uns direkt an: +49 (0) 2374 / 912912.');
     } finally {
       setIsSubmitting(false);
+      // Tokens are single use: remount the widget so a retry gets a fresh one.
+      setTurnstileToken('');
+      setTurnstileAttempt((attempt) => attempt + 1);
     }
   };
 
@@ -330,6 +336,9 @@ export default function ContactSection() {
                   id="name"
                   name="name"
                   value={formData.name}
+                  maxLength={120}
+                  aria-invalid={!!formErrors.name}
+                  aria-describedby={formErrors.name ? 'name-error' : undefined}
                   onChange={handleInputChange}
                   className={`w-full px-4 py-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary transition-colors text-sm ${
                     formErrors.name ? 'border-red-500 bg-red-50/50' : 'border-border-line'
@@ -337,7 +346,7 @@ export default function ContactSection() {
                   placeholder="Ihr Name"
                 />
                 {formErrors.name && (
-                  <p className="text-red-600 text-xs mt-1 font-medium">{formErrors.name}</p>
+                  <p id="name-error" className="text-red-600 text-xs mt-1 font-medium">{formErrors.name}</p>
                 )}
               </div>
 
@@ -351,6 +360,9 @@ export default function ContactSection() {
                   id="email"
                   name="email"
                   value={formData.email}
+                  maxLength={254}
+                  aria-invalid={!!formErrors.email}
+                  aria-describedby={formErrors.email ? 'email-error' : undefined}
                   onChange={handleInputChange}
                   className={`w-full px-4 py-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary transition-colors text-sm ${
                     formErrors.email ? 'border-red-500 bg-red-50/50' : 'border-border-line'
@@ -358,7 +370,7 @@ export default function ContactSection() {
                   placeholder="ihre.email@example.com"
                 />
                 {formErrors.email && (
-                  <p className="text-red-600 text-xs mt-1 font-medium">{formErrors.email}</p>
+                  <p id="email-error" className="text-red-600 text-xs mt-1 font-medium">{formErrors.email}</p>
                 )}
               </div>
 
@@ -372,6 +384,7 @@ export default function ContactSection() {
                   id="phone"
                   name="phone"
                   value={formData.phone}
+                  maxLength={80}
                   onChange={handleInputChange}
                   className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary transition-colors text-sm"
                   placeholder="+49 (0) 2374 / 912912"
@@ -387,6 +400,7 @@ export default function ContactSection() {
                   id="message"
                   name="message"
                   value={formData.message}
+                  maxLength={4000}
                   onChange={handleInputChange}
                   rows={4}
                   className="w-full px-4 py-3 border border-border-line rounded-md focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary transition-colors text-sm resize-none"
@@ -394,10 +408,14 @@ export default function ContactSection() {
                 />
               </div>
 
+              {/* Cloudflare Turnstile Spam-Schutz */}
+              <TurnstileWidget key={turnstileAttempt} onToken={setTurnstileToken} />
+
               {/* Submit Button */}
               <button
                 type="submit"
                 disabled={isSubmitting}
+                aria-busy={isSubmitting}
                 className="w-full px-6 py-3.5 bg-secondary text-white font-bold rounded-md hover:bg-cta-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px] text-base"
               >
                 {isSubmitting ? 'Wird gesendet...' : 'Anfrage senden'}
